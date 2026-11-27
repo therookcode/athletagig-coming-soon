@@ -131,6 +131,10 @@
   .btn:hover::after { left: 130%; }
   .btn svg { transition: transform .3s var(--ease); }
   .btn:hover svg { transform: translateX(4px); }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .btn[disabled] { opacity: .7; cursor: progress; transform: none; box-shadow: none; }
+  .btn .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
   .form-note { margin: 0.85rem 0 0; font-size: 0.85rem; color: var(--faint); min-height: 1.4em; }
   .form-note.err { color: #ff8a7a; }
   .perks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
@@ -407,10 +411,11 @@
             <label for="r-club">Club / Academy</label>
           </div>
         </fieldset>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
         <div class="field" id="field">
           <label for="contact" class="sr">Email or mobile number</label>
           <input id="contact" name="contact" type="text" inputmode="email" autocomplete="email" placeholder="Email or +91 mobile number" required />
-          <button class="btn" type="submit">
+          <button class="btn" type="submit" id="submit-btn">
             Join the waitlist
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
@@ -615,7 +620,7 @@
   /* ====== Config ====== */
   // Launch date (IST). Set to null to hide the countdown.
   const LAUNCH_DATE = "2027-01-26T10:00:00+05:30";
-  // API endpoint for signups (receives JSON { role, contact, handle }). Empty = demo mode.
+  // Google Apps Script web app URL (see waitlist/Code.gs). Empty = demo mode, nothing is saved.
   const WAITLIST_ENDPOINT = "";
 
   const $ = id => document.getElementById(id);
@@ -834,16 +839,25 @@
   }
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    if ($("submit-btn").disabled) return;
     const contact = input.value.trim(), role = form.role.value;
     if (!isEmail(contact) && !isPhone(contact)) {
       note.textContent = "Please enter a valid email or a 10-digit Indian mobile number.";
       note.classList.add("err"); field.classList.remove("shake"); void field.offsetWidth; field.classList.add("shake"); input.focus(); return;
     }
     note.classList.remove("err");
+    const btn = $("submit-btn"), btnHTML = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = 'Joining <span class="spin" aria-hidden="true"></span>';
     try {
       if (WAITLIST_ENDPOINT) {
-        const res = await fetch(WAITLIST_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role, contact, handle: chosenHandle }) });
-        if (!res.ok) throw new Error(res.status);
+        const q = new URLSearchParams(location.search);
+        // Sent as text/plain (no custom headers) so the browser skips the CORS preflight Apps Script can't answer.
+        const res = await fetch(WAITLIST_ENDPOINT, { method: "POST", body: JSON.stringify({
+          role, contact, handle: chosenHandle, website: form.website.value,
+          referrer: document.referrer, utm_source: q.get("utm_source") || "", utm_campaign: q.get("utm_campaign") || ""
+        }) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.error || res.status);
       }
       const what = { player: "Your player profile", coach: "Your coaching profile", club: "Your club page" }[role];
       const link = chosenHandle ? ` at athletagig.com/${chosenHandle}` : "";
@@ -854,6 +868,8 @@
       confetti(r.left + r.width * 0.75, r.top + r.height / 2);
     } catch (err) {
       note.textContent = "Something went wrong. Please try again in a moment."; note.classList.add("err");
+    } finally {
+      btn.disabled = false; btn.innerHTML = btnHTML;
     }
   });
   input.addEventListener("input", () => { if (note.classList.contains("err")) { note.classList.remove("err"); note.textContent = defaultNote; } });
