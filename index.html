@@ -2,6 +2,7 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8" />
+<script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>AthletaGig — India's Sports Profile Network | Coming Soon</title>
 <meta name="description" content="One professional sports profile link for players, coaches and clubs across India. Share it with selectors, scouts and sponsors. Join the AthletaGig waitlist." />
@@ -370,11 +371,31 @@
   .social { display: flex; gap: 0.6rem; }
   .social a { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--rule-2); color: var(--chalk); transition: border-color .25s, color .25s, transform .3s var(--ease); }
   .social a:hover { border-color: var(--volt); color: var(--volt); transform: translateY(-3px); }
-  .giant { position: relative; margin-top: clamp(0.5rem, 2vw, 1.5rem); }
-  .giant svg { width: 100%; height: auto; overflow: visible; }
-  .giant text { font-family: "Geist", "Inter", sans-serif; font-weight: 900; font-style: italic; }
-  .giant .outline text { fill: none; stroke: rgba(242,244,236,0.18); stroke-width: 1.2; }
-  .giant .filled { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--fill, 0)) * 100%) 0 0 0); filter: drop-shadow(0 0 30px rgba(198,255,0,0.12)); }
+  .giant { position: relative; display: grid; margin-top: clamp(0.8rem, 2.5vw, 2rem); padding: 0.08em 0 0.04em; --fs: 12vw; user-select: none; }
+  .g-row { grid-area: 1 / 1; justify-self: start; width: max-content; display: flex; position: relative; z-index: 1; font: italic 900 var(--fs)/0.9 var(--display); letter-spacing: 0.025em; white-space: nowrap; }
+  .g-ghost span { color: transparent; -webkit-text-stroke: 1px rgba(242,244,236,0.16); padding: 0.12em 0.14em; margin: -0.12em -0.14em; }
+  .g-l { --c: var(--chalk); --h: var(--volt); position: relative; display: inline-block; padding: 0.12em 0.14em; margin: -0.12em -0.14em; color: transparent;
+    background: linear-gradient(100deg, var(--c) 0 40%, #ffffff 47%, var(--h) 50%, #ffffff 53%, var(--c) 60% 100%); background-size: 320% 100%; background-position: 100% 0;
+    -webkit-background-clip: text; background-clip: text;
+    clip-path: inset(-30% -40% -30% -40%);
+    transition: clip-path 1s var(--ease) calc(var(--i) * 70ms), transform 1s var(--ease) calc(var(--i) * 70ms), filter .35s; }
+  .g-l.v { --c: var(--volt); --h: #ffffff; }
+  .js .giant:not(.in) .g-l { clip-path: inset(100% -40% -30% -40%); transform: translateY(22%) skewX(-8deg); }
+  .giant.lit .g-l { animation: gshine 6s linear infinite; animation-delay: calc(var(--i) * 110ms + 0.4s); }
+  @keyframes gshine { 0% { background-position: 100% 0; } 28%, 100% { background-position: 0% 0; } }
+  .giant.done .g-l { transition: transform .4s var(--ease), filter .4s var(--ease); cursor: default; }
+  @media (hover: hover) and (pointer: fine) {
+    .giant.done .g-l:hover { transform: translateY(-9%) skewX(-6deg); --c: var(--volt); filter: drop-shadow(0 0.08em 0.2em rgba(198,255,0,0.45)); }
+    .giant.done .g-l.v:hover { --c: #ffffff; filter: drop-shadow(0 0.08em 0.2em rgba(255,255,255,0.35)); }
+  }
+  .g-streak { position: absolute; z-index: 0; left: -30%; height: 3px; width: 26%; background: linear-gradient(90deg, transparent, var(--volt)); box-shadow: 0 0 22px rgba(198,255,0,0.7); opacity: 0; pointer-events: none; }
+  .g-streak.s1 { top: 38%; }
+  .g-streak.s2 { top: 72%; height: 2px; width: 18%; }
+  .giant.lit .g-streak.s1 { animation: gstreak 4.8s var(--ease) 0.6s infinite; }
+  .giant.lit .g-streak.s2 { animation: gstreak 6.2s var(--ease) 2.4s infinite; }
+  @keyframes gstreak { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 55% { transform: translateX(560%); opacity: .9; } 56%, 100% { transform: translateX(560%); opacity: 0; } }
+  .giant::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.02em; height: 1px; background: linear-gradient(90deg, transparent, rgba(198,255,0,0.5), transparent); transform: scaleX(0); transition: transform 1.4s var(--ease) .5s; }
+  .giant.in::after { transform: scaleX(1); }
   .legal { display: flex; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; padding: 1.4rem 0 2rem; color: var(--faint); font-size: 0.85rem; border-top: 1px solid var(--rule); margin-top: clamp(0.8rem, 2vw, 1.4rem); }
 
   /* ---------- Reveal ---------- */
@@ -799,8 +820,9 @@
       </div>
     </div>
     <div class="giant" id="giant" role="img" aria-label="AthletaGig">
-      <svg class="outline" viewBox="0 0 1000 150" aria-hidden="true"><text x="4" y="128" textLength="990" lengthAdjust="spacingAndGlyphs" font-size="160">ATHLETAGIG</text></svg>
-      <svg class="filled" viewBox="0 0 1000 150" aria-hidden="true"><text x="4" y="128" textLength="990" lengthAdjust="spacingAndGlyphs" font-size="160"><tspan fill="#f2f4ec">ATHLETA</tspan><tspan fill="#c6ff00">GIG</tspan></text></svg>
+      <span class="g-streak s1" aria-hidden="true"></span><span class="g-streak s2" aria-hidden="true"></span>
+      <div class="g-row g-ghost" aria-hidden="true"><span>A</span><span>T</span><span>H</span><span>L</span><span>E</span><span>T</span><span>A</span><span>G</span><span>I</span><span>G</span></div>
+      <div class="g-row g-fill" aria-hidden="true"><span class="g-l" style="--i:0">A</span><span class="g-l" style="--i:1">T</span><span class="g-l" style="--i:2">H</span><span class="g-l" style="--i:3">L</span><span class="g-l" style="--i:4">E</span><span class="g-l" style="--i:5">T</span><span class="g-l" style="--i:6">A</span><span class="g-l v" style="--i:7">G</span><span class="g-l v" style="--i:8">I</span><span class="g-l v" style="--i:9">G</span></div>
     </div>
     <div class="legal">
       <span>© <span id="yr">2026</span> AthletaGig. Built in India, for Indian sport.</span>
@@ -836,11 +858,25 @@
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     header.classList.toggle("scrolled", y > 20);
     bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    const g = giant.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight - g.top) / (g.height + innerHeight * 0.3)));
-    giant.style.setProperty("--fill", p.toFixed(3));
   };
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+
+  /* Footer wordmark: fit to width, letters fill in, then shine + streaks */
+  const gRow = giant.querySelector(".g-fill");
+  const fitGiant = () => {
+    giant.style.setProperty("--fs", "100px");
+    const w = gRow.getBoundingClientRect().width, W = giant.clientWidth;
+    giant.style.setProperty("--fs", w > 0 && W > 0 ? (100 * W / w).toFixed(2) + "px" : "12vw");
+  };
+  fitGiant(); addEventListener("resize", fitGiant);
+  if (document.fonts) document.fonts.ready.then(fitGiant);
+  const gio = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    gio.disconnect();
+    giant.classList.add("in");
+    setTimeout(() => giant.classList.add("lit", "done"), reduce ? 0 : 1700);
+  }, { threshold: 0.35 });
+  gio.observe(giant);
 
   /* Hero spotlight + card tilt */
   const hero = $("hero"), spot = $("spot"), tilt = $("tilt"), sheen = $("sheen");
